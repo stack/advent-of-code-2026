@@ -65,8 +65,8 @@ extension AdventDay {
         let dataName = useSampleData ? "Sample" : "Day"
         let dataFilename = "\(dataName)\(dayString)"
 
-        guard let bundle = Bundle(identifier: "us.gerstacker.advent-of-code.2025") else {
-            fatalError("Failed to find bundle for 'us.gerstacker.advent-of-code.2025'.")
+        guard let bundle = Bundle(identifier: "us.gerstacker.advent-of-code.2026") else {
+            fatalError("Failed to find bundle for 'us.gerstacker.advent-of-code.2026'.")
         }
         
         guard let dataURL = bundle.url(forResource: dataFilename, withExtension: "txt") else {

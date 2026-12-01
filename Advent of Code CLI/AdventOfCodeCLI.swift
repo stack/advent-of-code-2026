@@ -2,7 +2,7 @@
 //  AdventOfCodeCLI.swift
 //  Advent of Code CLI
 //
-//  Created by Stephen H. Gerstacker on 2025-11-30.
+//  Created by Stephen H. Gerstacker on 2026-11-30.
 //  SPDX-License-Identifier: MIT
 //
 
@@ -12,10 +12,7 @@ import Foundation
 
 // Add each new day implementation to this array:
 let allChallenges: [any AdventDay] = [
-    Day0(), Day1(), Day2(), Day3(),
-    Day4(), Day5(), Day6(), Day7(),
-    Day8(), Day9(), Day10(), Day11(),
-    Day12()
+    Day0(), Day1()
 ]
 
 @main
