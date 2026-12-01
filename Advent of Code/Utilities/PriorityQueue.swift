@@ -1,6 +1,6 @@
 //
 //  PriorityQueue.swift
-//  Advent of Code 2025
+//  Advent of Code 2026
 //
 //  Created by Stephen H. Gerstacker on 2025-12-10.
 //  SPDX-License-Identifier: MIT

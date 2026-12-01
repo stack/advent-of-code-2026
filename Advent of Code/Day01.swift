@@ -25,7 +25,10 @@ public struct Day1: AdventDay {
         let counts = parse()
         let sorted = counts.sorted { $0.count > $1.count }
 
-        precondition(sorted.count >= 3)
+        guard sorted.count >= 3 else {
+            throw AdventOfCodeError.runError("Did not find at least 3 counts")
+        }
+
 
         return sorted[0].id * sorted[1].id * sorted[2].id
     }
@@ -34,7 +37,9 @@ public struct Day1: AdventDay {
         let counts = parse()
         let sorted = counts.sorted { $0.count < $1.count }
 
-        precondition(sorted.count >= 3)
+        guard sorted.count >= 3 else {
+            throw AdventOfCodeError.runError("Did not find at least 3 counts")
+        }
 
         return sorted[0].id * sorted[1].id * sorted[2].id
     }
