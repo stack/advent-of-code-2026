@@ -29,7 +29,7 @@ public protocol AdventDay {
 }
 
 extension AdventDay {
-    
+
     // Find the challenge day from the type name.
     public static var day: Int {
         let typeName = String(reflecting: Self.self)
