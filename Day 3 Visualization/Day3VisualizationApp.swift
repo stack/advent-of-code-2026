@@ -12,7 +12,7 @@ import Visualization
 @main
 struct Day3VisualizationApp: App {
 
-    @State var context: SolutionContext = VisualizationContext(width: 2048, height: 2048, frameRate: 60.0)
+    @State var context: SolutionContext = VisualizationContext(width: 3840, height: 2160, frameRate: 60.0)
 
     var body: some Scene {
 

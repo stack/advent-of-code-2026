@@ -19,8 +19,7 @@ import UIKit
 
 final class VisualizationContext: Solution2DContext {
 
-    private let treeWidth: CGFloat
-    private let treeHeight: CGFloat
+    private let treeSize: CGFloat
     private let offsetX: CGFloat
     private let offsetY: CGFloat
 
@@ -60,11 +59,12 @@ final class VisualizationContext: Solution2DContext {
         var forest = Day3.Forest()
         forest.parse(data: data)
 
-        treeWidth = floor(CGFloat(width) / CGFloat(forest.maxX + 1))
-        treeHeight = floor(CGFloat(height) / CGFloat(forest.maxY + 1))
+        let treeWidth = floor(CGFloat(width) / CGFloat(forest.maxX + 1))
+        let treeHeight = floor(CGFloat(height) / CGFloat(forest.maxY + 1))
+        treeSize = min(treeWidth, treeHeight)
 
-        offsetX = (CGFloat(width) - (treeWidth * CGFloat(forest.maxX + 1))) / 2.0
-        offsetY = (CGFloat(height) - (treeHeight * CGFloat(forest.maxY + 1))) / 2.0
+        offsetX = (CGFloat(width) - (treeSize * CGFloat(forest.maxX + 1))) / 2.0
+        offsetY = (CGFloat(height) - (treeSize * CGFloat(forest.maxY + 1))) / 2.0
 
         self.forest = forest
 
@@ -131,8 +131,8 @@ final class VisualizationContext: Solution2DContext {
         let bottomLeft = SIMD2<Float>(previous.bottomLeft) + (SIMD2<Float>(next.bottomLeft) - SIMD2<Float>(previous.bottomLeft)) * Float(delta)
 
         var points = [topLeft, topRight, bottomRight, bottomLeft].map { tree in
-            let x = offsetX + (treeWidth * CGFloat(tree.x)) + (treeWidth / 2.0)
-            let y = offsetY + (treeHeight * CGFloat(tree.y)) + (treeHeight / 2.0)
+            let x = offsetX + (treeSize * CGFloat(tree.x)) + (treeSize / 2.0)
+            let y = offsetY + (treeSize * CGFloat(tree.y)) + (treeSize / 2.0)
 
             return CGPoint(x: x, y: y)
         }
@@ -155,8 +155,8 @@ final class VisualizationContext: Solution2DContext {
         let lineColor = NativeColor.systemRed.cgColor
 
         var points = [square.topLeft, square.topRight, square.bottomRight, square.bottomLeft].map { tree in
-            let x = offsetX + (treeWidth * CGFloat(tree.x)) + (treeWidth / 2.0)
-            let y = offsetY + (treeHeight * CGFloat(tree.y)) + (treeHeight / 2.0)
+            let x = offsetX + (treeSize * CGFloat(tree.x)) + (treeSize / 2.0)
+            let y = offsetY + (treeSize * CGFloat(tree.y)) + (treeSize / 2.0)
 
             return CGPoint(x: x, y: y)
         }
@@ -179,15 +179,15 @@ final class VisualizationContext: Solution2DContext {
         let backgroundRect = CGRect(x: 0, y: 0, width: width, height: height)
         fill(rect: backgroundRect, color: NativeColor.white.cgColor, in: context)
 
-        let fontSize = floor(treeHeight)
+        let fontSize = floor(treeSize)
         let font = NativeFont.systemFont(ofSize: fontSize)
 
         for tree in forest.trees {
             let text = visitedTrees.contains(tree) ? "🎄" : "🌲"
 
-            let x = offsetX + (CGFloat(tree.x) * treeWidth)
-            let y = offsetY + (CGFloat(tree.y) * treeHeight)
-            let rect = CGRect(x: x, y: y, width: treeWidth, height: treeHeight)
+            let x = offsetX + (CGFloat(tree.x) * treeSize)
+            let y = offsetY + (CGFloat(tree.y) * treeSize)
+            let rect = CGRect(x: x, y: y, width: treeSize, height: treeSize)
 
             draw(text: text, color: NativeColor.black.cgColor, font: font, rect: rect, in: context)
         }
