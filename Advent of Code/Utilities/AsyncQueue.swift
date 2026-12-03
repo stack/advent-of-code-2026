@@ -8,7 +8,7 @@
 import Foundation
 import Synchronization
 
-final class AsyncQueue<T> {
+final class AsyncQueue<T: Sendable> {
 
     private let values: Mutex<[T]>
 
