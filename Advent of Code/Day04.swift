@@ -272,7 +272,7 @@ public struct Day4: AdventDay {
                 if let index = current.firstIndex(of: .unknown) {
                     guard possible(instructions: current, barcode: instructions) else { continue }
 
-                    print("- Possible: \(current)")
+                    print("- Possible swap at \(index): \(current)")
 
                     return current.count
 
