@@ -8,7 +8,7 @@
 
 import Foundation
 
-public protocol AdventDay {
+public protocol AdventDay: Sendable {
     /// The day of the Advent of Code challenge.
     ///
     /// You can implement this property, or , if your type is named with the
