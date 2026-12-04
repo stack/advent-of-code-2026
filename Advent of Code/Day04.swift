@@ -10,6 +10,129 @@ import Foundation
 
 public struct Day4: AdventDay {
 
+    actor InstructionVendor {
+        var current: [Instruction]
+        var final: [Instruction]
+        let indexes: IndexSet
+
+        var isDone = false
+
+        init(_ instructions: [Instruction]) {
+            self.current = instructions
+            self.final = instructions
+
+            var indexes = IndexSet()
+
+            for (index, value) in instructions.enumerated() {
+                guard value == .unknown else { continue }
+                indexes.insert(index)
+
+                current[index] = .r
+                final[index] = .v
+            }
+
+            self.indexes = indexes
+        }
+
+        func next() -> [Instruction]? {
+            // If we're done, return nothing
+            guard !isDone else { return nil }
+
+            // Store the previous, as this is what we'll return
+            let previous = current
+
+            // Swap at the indexes
+            for index in indexes {
+                let currentValue = current[index]
+                let nextValue: Instruction = switch currentValue {
+                case .r: .o
+                case .o: .y
+                case .y: .g
+                case .g: .b
+                case .b: .v
+                case .v: .r
+                case .unknown: fatalError("Found ? in a set of instructions")
+                }
+
+                current[index] = nextValue
+
+                // If the swap went back to .r, we keep going to the next index
+                guard nextValue == .r else {
+                    break
+                }
+            }
+
+            // We're done if we've hit the final
+            isDone = previous == final
+
+            return previous
+        }
+
+        func stop() {
+            isDone = true
+        }
+    }
+
+    struct InstructionIterator: IteratorProtocol {
+
+        var current: [Instruction]
+        var final: [Instruction]
+        let indexes: IndexSet
+
+        var isDone = false
+
+        init(_ instructions: [Instruction]) {
+            self.current = instructions
+            self.final = instructions
+
+            var indexes = IndexSet()
+
+            for (index, value) in instructions.enumerated() {
+                guard value == .unknown else { continue }
+                indexes.insert(index)
+
+                current[index] = .r
+                final[index] = .v
+            }
+
+            self.indexes = indexes
+        }
+
+        mutating func next() -> [Instruction]? {
+            // If we're done, return nothing
+            guard !isDone else { return nil }
+
+            // Store the previous, as this is what we'll return
+            let previous = current
+
+            // Swap at the indexes
+            for index in indexes {
+                let currentValue = current[index]
+                let nextValue: Instruction = switch currentValue {
+                case .r: .o
+                case .o: .y
+                case .y: .g
+                case .g: .b
+                case .b: .v
+                case .v: .r
+                case .unknown: fatalError("Found ? in a set of instructions")
+                }
+
+                current[index] = nextValue
+
+                // If the swap went back to .r, we keep going to the next index
+                guard nextValue == .r else {
+                    break
+                }
+            }
+
+            // We're done if we've hit the final
+            isDone = previous == final
+
+            return previous
+        }
+    }
+
     enum Instruction: CustomDebugStringConvertible {
         case r
         case o
@@ -50,7 +173,6 @@ public struct Day4: AdventDay {
     }
 
     public var data: String
-    public var useSampleData: Bool = true
 
     public init(data: String) {
         self.data = data
@@ -75,35 +197,11 @@ public struct Day4: AdventDay {
         let allInstructions = lines.map(Instruction.parse(line:))
         let instructions = allInstructions.reduce(into: []) { $0.append(contentsOf: $1) }
 
-        guard let count = run(instructions: instructions) else {
+        guard let count = runEx(instructions: instructions) else {
             throw AdventOfCodeError.runError("Couldn't find a count for \(instructions)")
         }
 
         return count
-    }
-
-    func expand(instructions: [Instruction]) -> [[Instruction]] {
-        var result: [[Instruction]] = []
-
-        var queue: [[Instruction]] = [instructions]
-
-        while !queue.isEmpty {
-            let current = queue.removeFirst()
-
-            guard let replaceIndex = current.firstIndex(of: .unknown) else {
-                result.append(current)
-                continue
-            }
-
-            var next = current
-
-            for value in Instruction.known {
-                next[replaceIndex] = value
-                queue.append(next)
-            }
-        }
-
-        return result
     }
 
     func match(instructions: [Instruction], barcode: [Instruction]) -> Bool {
@@ -120,15 +218,34 @@ public struct Day4: AdventDay {
         return true
     }
 
+    func possible(instructions: [Instruction], barcode: [Instruction]) -> Bool {
+        for (index, barcodeValue) in barcode.enumerated() {
+            guard barcodeValue != .unknown else { continue }
+
+            let instructionIndex = index % instructions.count
+            let instructionValue = instructions[instructionIndex]
+
+            guard instructionValue != .unknown else { continue }
+
+            guard barcodeValue == instructionValue else { return false }
+        }
+
+        return true
+    }
+
     func run(instructions: [Instruction]) -> Int? {
         print("Barcode: \(instructions)")
 
         for prefix in (1 ... instructions.count) {
             let start = Array(instructions.prefix(prefix))
-            print("- Start: \(start)")
-            let attempts = expand(instructions: start)
 
-            for attempt in attempts {
+            guard possible(instructions: start, barcode: instructions) else { continue }
+            
+            print("- Start: \(start)")
+
+            var iterator = InstructionIterator(start)
+
+            while let attempt = iterator.next() {
                 print("- Attempt: \(attempt)")
 
                 if match(instructions: attempt, barcode: instructions) {
@@ -140,4 +257,45 @@ public struct Day4: AdventDay {
 
         return nil
     }
+
+    func runEx(instructions: [Instruction]) -> Int? {
+        print("Barcode: \(instructions)")
+
+        for prefix in (1 ... instructions.count) {
+            let start = Array(instructions.prefix(prefix))
+
+            var queue: [[Instruction]] = [start]
+
+            while !queue.isEmpty {
+                let current = queue.removeFirst()
+
+                if let index = current.firstIndex(of: .unknown) {
+                    guard possible(instructions: current, barcode: instructions) else { continue }
+
+                    print("- Possible: \(current)")
+
+                    return current.count
+
+                    // NOTE: We don't have to go further. We don't care about the exact answer
+                    /*
+                    for value in Instruction.known {
+                        var next = current
+                        next[index] = value
+
+                        queue.append(next)
+                    }
+                     */
+                } else {
+                    if match(instructions: current, barcode: instructions) {
+                        print("- MATCH: \(current)")
+                        return current.count
+                    }
+                }
+            }
+
+        }
+
+        return nil
+    }
+
 }
