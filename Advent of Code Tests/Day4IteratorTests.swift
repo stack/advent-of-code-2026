@@ -3,6 +3,7 @@
 //  Advent of Code 2026
 //
 //  Created by Stephen H. Gerstacker on 2026-12-04.
+//  SPDX-License-Identifier: MIT
 //
 
 import Testing
