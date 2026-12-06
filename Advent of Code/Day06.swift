@@ -74,14 +74,23 @@ public struct Day6: AdventDay {
         return finalPoint
     }
 
-    struct Grid {
+    public struct Grid {
 
-        var data: [[Int]] = []
-        var size: Int = 0
+        public nonisolated enum Action: Sendable {
+            case add(Int,Point)
+            case swap(Int,Point,Int, Point)
+        }
+
+        public private(set) var data: [[Int]] = []
+        public private(set) var size: Int = 0
+
+        private var onAction: ((Action, [[Int]]) -> Void)? = nil
 
         var center: Int {
             data[size / 2][size / 2]
         }
+
+        public init() { }
 
         func check(targetDeltas: [Point]) -> Bool {
             guard let point1 = coordinate(of: 1) else { return false }
@@ -117,6 +126,8 @@ public struct Day6: AdventDay {
                     let temp = data[row][lhs]
                     data[row][lhs] = data[row][rhs]
                     data[row][rhs] = temp
+
+                    onAction?(.swap(data[row][rhs], Point(x: lhs, y: row), data[row][lhs], Point(x: rhs, y: row)), data)
                 }
             }
         }
@@ -129,6 +140,8 @@ public struct Day6: AdventDay {
                     let temp = data[lhs][column]
                     data[lhs][column] = data[rhs][column]
                     data[rhs][column] = temp
+
+                    onAction?(.swap(data[rhs][column], Point(x: column, y: lhs), data[lhs][column], Point(x: column, y: rhs)), data)
                 }
             }
         }
@@ -142,15 +155,18 @@ public struct Day6: AdventDay {
                     let temp = data[x][y]
                     data[x][y] = data[y][x]
                     data[y][x] = temp
+
+                    onAction?(.swap(data[y][x], Point(x: x, y: y), data[x][y], Point(x: y, y: x)), data)
                 }
             }
         }
 
-        mutating func parse(lines: [String]) throws {
+        public mutating func parse(lines: [String], onAction: ((Action, [[Int]]) -> Void)? = nil) throws {
             let connections = try buildConnections(lines: lines)
 
             size = Int(sqrt(Double(connections.keys.count)))
             data = [[Int]](repeating: [Int](repeating: -1, count: size), count: size)
+            self.onAction = onAction
 
             try fillGrid(connections: connections)
         }
@@ -225,10 +241,12 @@ public struct Day6: AdventDay {
 
             for (index, value) in topRightPath.enumerated() {
                 data[0][index] = value
+                onAction?(.add(value, Point(x: index, y: 0)), data)
             }
 
             for (index, value) in bottomLeftPath.enumerated() {
                 data[index][0] = value
+                onAction?(.add(value, Point(x: 0, y: index)), data)
             }
 
             for row in (0 ..< size) {
@@ -248,6 +266,7 @@ public struct Day6: AdventDay {
                     guard common.count == 1, let value = common.first else { throw AdventOfCodeError.runError("Could not determine value for \(column), \(row)") }
 
                     data[row][column] = value
+                    onAction?(.add(value, Point(x: column, y: row)), data)
                 }
             }
         }
