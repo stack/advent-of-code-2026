@@ -13,7 +13,7 @@ import Foundation
 // Add each new day implementation to this array:
 let allChallenges: [any AdventDay] = [
     Day0(), Day1(), Day2(), Day3(),
-    Day4(), Day5(), Day6()
+    Day4(), Day5(), Day6(), Day7()
 ]
 
 @main
@@ -70,7 +70,7 @@ struct AdventOfCode: AsyncParsableCommand {
         let timing1 = await run(part: challenge.part1, named: "Part 1")
         let timing2 = await run(part: challenge.part2, named: "Part 2")
 
-        if benchmark {
+        if benchmark || challenge.benchmark {
             print("Part 1 took \(timing1), part 2 took \(timing2).")
             #if DEBUG
                 print("Looks like you're benchmarking debug code. Try swift run -c release")

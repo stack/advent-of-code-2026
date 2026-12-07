@@ -17,6 +17,7 @@ public protocol AdventDay: Sendable {
     
     var data: String { get set }
     var useSampleData: Bool { get }
+    var benchmark: Bool { get }
 
     /// An initializer that uses the provided test data for both parts
     init(data: String)
@@ -52,6 +53,7 @@ extension AdventDay {
     }
 
     public var useSampleData: Bool { false }
+    public var benchmark: Bool { false }
 
     // Default implementation of `part2`, so there aren't interruptions before
     // working on `part1()`.
