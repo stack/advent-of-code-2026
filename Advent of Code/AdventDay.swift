@@ -79,7 +79,7 @@ extension AdventDay {
 
         // On Windows, line separators may be CRLF. Converting to LF so that \n
         // works for string parsing.
-        self.data = data.replacingOccurrences(of: "\r", with: "")
+        self.data = data.replacingOccurrences(of: "\r", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
     
     /// Default initializer

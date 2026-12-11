@@ -17,19 +17,21 @@ struct AStarSolver<T: Hashable> {
     var heuristic: ((T, T) -> Int)? = nil
     var neighbors: (T) -> [T]
 
-    func solve(start: T, target: T) throws -> [T] {
+    func solve(start: T, isTarget: (T) -> Bool) throws -> [T] {
         var frontier = PriorityQueue<T>()
         frontier.push(start, priority: 0)
 
         var cameFrom: [T:T] = [:]
         var costSoFar: [T:Int] = [start:0]
+        var target = start
 
         while true {
             guard let current = frontier.pop() else {
                 throw AStarSolverError.noSolutionFound
             }
 
-            if current == target {
+            if isTarget(current) {
+                target = current
                 break
             }
 
@@ -62,5 +64,11 @@ struct AStarSolver<T: Hashable> {
         path.insert(current, at: 0)
 
         return path
+    }
+
+    func solve(start: T, target: T) throws -> [T] {
+        try solve(start: start) { value in
+            value == target
+        }
     }
 }
